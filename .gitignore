@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Local SQLite database
+backend/data/*.sqlite
+backend/data/*.sqlite-shm
+backend/data/*.sqlite-wal
+
+# Build artifacts
+web/dist/
+extension/dist/
+
+# Logs & OS files
+*.log
+.DS_Store

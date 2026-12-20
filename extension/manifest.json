@@ -1,0 +1,72 @@
+{
+  "manifest_version": 3,
+  "name": "ApplyFlow — AI Auto-Apply Side Panel",
+  "version": "1.0.0",
+  "description": "Scan any job application form, draft grounded answers from your ApplyFlow résumé and memory, review flagged fields, and fill in one click.",
+  "permissions": [
+    "sidePanel",
+    "activeTab",
+    "scripting",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "http://localhost/*",
+    "http://127.0.0.1/*",
+    "https://*.greenhouse.io/*",
+    "https://*.lever.co/*",
+    "https://*.ashbyhq.com/*",
+    "https://*.myworkdayjobs.com/*",
+    "https://*.linkedin.com/*",
+    "https://*.indeed.com/*",
+    "https://*.naukri.com/*",
+    "https://*.wellfound.com/*",
+    "https://*.foundit.in/*",
+    "https://*.glassdoor.com/*",
+    "https://*.glassdoor.co.in/*"
+  ],
+  "action": {
+    "default_title": "Open ApplyFlow Side Panel",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "src/sidepanel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost/*",
+        "http://127.0.0.1/*",
+        "https://*.greenhouse.io/*",
+        "https://*.lever.co/*",
+        "https://*.ashbyhq.com/*",
+        "https://*.myworkdayjobs.com/*",
+        "https://*.linkedin.com/*",
+        "https://*.indeed.com/*",
+        "https://*.naukri.com/*",
+        "https://*.wellfound.com/*",
+        "https://*.foundit.in/*",
+        "https://*.glassdoor.com/*",
+        "https://*.glassdoor.co.in/*"
+      ],
+      "js": [
+        "src/adapters.js",
+        "src/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

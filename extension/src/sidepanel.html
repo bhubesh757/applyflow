@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ApplyFlow Side Panel</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <header class="sp-header">
+      <div class="sp-brand">
+        <span class="sp-mark">✓</span>
+        <span>ApplyFlow</span>
+      </div>
+      <span id="conn-badge" class="tag">Disconnected</span>
+    </header>
+
+    <main class="sp-main">
+      <!-- Pairing View -->
+      <section id="pair-view" class="card">
+        <h2>Connect to ApplyFlow</h2>
+        <p class="muted">Paste your server URL and pairing token from <strong>Auto Apply → Generate pairing token</strong>.</p>
+        <label class="label" for="api-base">Server URL</label>
+        <input id="api-base" class="input" type="url" value="http://localhost:4100" />
+        <label class="label" for="auth-token">Pairing Token</label>
+        <input id="auth-token" class="input" type="password" placeholder="Paste token from web app" />
+        <button id="save-pair-btn" class="btn btn-primary" type="button">Connect &amp; Sync</button>
+        <p id="pair-error" class="error hidden"></p>
+      </section>
+
+      <!-- Active Workspace View -->
+      <section id="work-view" class="hidden stack">
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <div id="adapter-name" class="card-title">Ready to scan</div>
+              <div id="page-title" class="muted small">Open any job application page</div>
+            </div>
+            <button id="disconnect-btn" class="btn btn-ghost btn-sm" type="button">Disconnect</button>
+          </div>
+          <label class="label" for="resume-select" style="margin-top:10px">Active résumé</label>
+          <select id="resume-select" class="input"></select>
+          <div class="row" style="margin-top:12px">
+            <button id="scan-btn" class="btn btn-secondary" type="button" style="flex:1">1. Scan Form</button>
+            <button id="ai-fill-btn" class="btn btn-primary" type="button" style="flex:1" disabled>2. AI Draft</button>
+          </div>
+        </div>
+
+        <div id="status-banner" class="banner hidden"></div>
+
+        <div id="fields-card" class="card hidden">
+          <div class="row-between" style="margin-bottom:8px">
+            <strong id="fields-summary">0 fields detected</strong>
+            <span id="provider-badge" class="tag"></span>
+          </div>
+          <div id="fields-list" class="stack-sm"></div>
+          <div class="stack-sm" style="margin-top:12px">
+            <button id="apply-page-btn" class="btn btn-emerald" type="button" disabled>3. Fill Live Form</button>
+            <button id="mark-submitted-btn" class="btn btn-secondary" type="button" disabled>Log as Submitted</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="sidepanel.js"></script>
+  </body>
+</html>

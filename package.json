@@ -1,0 +1,24 @@
+{
+  "name": "applyflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Clean-room Auto-Apply web application (React + Vite), Python FastAPI backend (SQLite), and Manifest V3 Chrome extension with AI-assisted form filling.",
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "dev:server": "backend/.venv/bin/uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 4100 --reload",
+    "dev:web": "npm --workspace web run dev",
+    "build": "npm --workspace web run build && node extension/build.mjs",
+    "build:web": "npm --workspace web run build",
+    "build:extension": "node extension/build.mjs",
+    "start": "backend/.venv/bin/uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 4100",
+    "test:backend": "PYTHONPATH=backend backend/.venv/bin/pytest -v backend/tests/test_api.py",
+    "test:extension": "node --test extension/test/adapters.test.js",
+    "test": "npm run test:backend && npm run test:extension",
+    "check": "npm run build && npm test"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
