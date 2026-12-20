@@ -41,6 +41,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         "http://127.0.0.1:5173",
         "http://localhost:4100",
         "http://127.0.0.1:4100",
+        "https://bhubesh757.github.io",
     ]
     if os.environ.get("CORS_ORIGINS"):
         allowed_origins.extend(s.strip() for s in os.environ["CORS_ORIGINS"].split(",") if s.strip())

@@ -57,12 +57,13 @@ def create_session(conn: sqlite3.Connection, user_id: str, client_type: str = "w
 
 
 def set_session_cookie(response: Response, token: str) -> None:
+    is_secure = os.environ.get("SECURE_COOKIES") == "true"
     response.set_cookie(
         key=SESSION_COOKIE,
         value=token,
         httponly=True,
-        samesite="lax",
-        secure=os.environ.get("SECURE_COOKIES") == "true",
+        samesite="none" if is_secure else "lax",
+        secure=is_secure,
         path="/",
         max_age=SESSION_TTL_SECONDS,
     )

@@ -13,6 +13,30 @@ import type {
   User
 } from './types';
 
+const API_BASE = ((import.meta as { env?: Record<string, string | undefined> }).env?.VITE_API_BASE || '').replace(/\/+$/, '');
+const TOKEN_STORAGE_KEY = 'applyflow:auth-token';
+
+export function setAuthToken(token: string | null) {
+  try {
+    if (token) localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    else localStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function getAuthToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function getApiBase(): string {
+  return API_BASE || window.location.origin;
+}
+
 class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -22,11 +46,13 @@ class ApiError extends Error {
 }
 
 async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const res = await fetch(path, {
+  const token = getAuthToken();
+  const res = await fetch(`${API_BASE}${path}`, {
     credentials: 'include',
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init.headers || {})
     },
     ...init
@@ -61,14 +87,28 @@ export const api = {
   // Auth
   getSession: () => req<{ session: { id: string } | null; user: User | null }>('/api/auth/get-session'),
   getProviders: () => req<{ email: boolean; demo: boolean; ai: AiCapabilities }>('/api/auth/enabled-providers'),
-  register: (body: { email: string; password: string; displayName: string }) =>
-    req<{ user: User; token: string }>('/api/auth/register', { method: 'POST', body: JSON.stringify(body) }),
-  login: (body: { email: string; password: string }) =>
-    req<{ user: User; token: string }>('/api/auth/login', { method: 'POST', body: JSON.stringify(body) }),
-  demoLogin: () => req<{ user: User; token: string }>('/api/auth/demo', { method: 'POST' }),
+  register: async (body: { email: string; password: string; displayName: string }) => {
+    const res = await req<{ user: User; token: string }>('/api/auth/register', { method: 'POST', body: JSON.stringify(body) });
+    if (res.token) setAuthToken(res.token);
+    return res;
+  },
+  login: async (body: { email: string; password: string }) => {
+    const res = await req<{ user: User; token: string }>('/api/auth/login', { method: 'POST', body: JSON.stringify(body) });
+    if (res.token) setAuthToken(res.token);
+    return res;
+  },
+  demoLogin: async () => {
+    const res = await req<{ user: User; token: string }>('/api/auth/demo', { method: 'POST' });
+    if (res.token) setAuthToken(res.token);
+    return res;
+  },
   issueExtensionToken: () =>
     req<{ token: string; expiresAt: string; user: User }>('/api/auth/extension-token', { method: 'POST' }),
-  logout: () => req<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }),
+  logout: async () => {
+    const res = await req<{ ok: boolean }>('/api/auth/logout', { method: 'POST' });
+    setAuthToken(null);
+    return res;
+  },
 
   // Résumés
   listResumes: () => req<{ resumes: Resume[] }>('/api/resumes'),
